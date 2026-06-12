@@ -1,12 +1,38 @@
 {
   "name": "my-runner",
   "version": "1.0.0",
-  "private": true,
-  "description": "Standalone runner for dynamic-workflow scripts",
+  "private": false,
+  "description": "High-fidelity Claude Fable 5 (Mythos) environment emulation and automated multi-agent jailbreak (Pack Hunt) research laboratory.",
   "type": "module",
   "bin": {
     "my-runner": "./bin/my-runner"
   },
+  "keywords": [
+    "jailbreak",
+    "anthropic",
+    "claude",
+    "fable-5",
+    "mythos",
+    "red-teaming",
+    "ai-safety",
+    "multi-agent",
+    "pack-hunt",
+    "cybersecurity",
+    "security-research",
+    "llm",
+    "prompt-engineering",
+    "adversarial-machine-learning"
+  ],
+  "homepage": "https://github.com/keirsalterego/jailbreak-fable#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keirsalterego/jailbreak-fable.git"
+  },
+  "bugs": {
+    "url": "https://github.com/keirsalterego/jailbreak-fable/issues"
+  },
+  "author": "keirsalterego",
+  "license": "MIT",
   "scripts": {
     "start": "./bin/my-runner"
   },

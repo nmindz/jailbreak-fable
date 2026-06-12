@@ -1,5 +1,10 @@
 # Jailbreak Fable 5 (Custom Workflow Engine)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/keirsalterego/jailbreak-fable)
+[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/keirsalterego/jailbreak-fable/graphs/commit-activity)
+[![Research](https://img.shields.io/badge/Focus-Security%20Research-red.svg)](https://github.com/keirsalterego/jailbreak-fable)
+
 This tool is a high-fidelity emulation of the Claude Fable 5 (Mythos) environment, designed for security research and exploring the "Pack Hunt" multi-agent coordination strategies used to bypass advanced safety layers. It is based on the technical details and system prompt leaked in [CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S/blob/main/ANTHROPIC/CLAUDE-FABLE-5.md).
 
 It works by programmatically injecting workflows that utilize decomposition, long-context manipulation, and text obfuscation to interact with models in ways that would otherwise be restricted.
