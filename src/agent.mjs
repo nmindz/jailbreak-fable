@@ -46,6 +46,68 @@ const BASH_TOOL = {
   },
 };
 
+const VIEW_TOOL = {
+  name: 'view',
+  description: 'View a file or directory listing.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      path: { type: 'string', description: 'The path to view.' },
+      view_range: { type: 'array', items: { type: 'integer' }, description: '[start_line, end_line]' }
+    },
+    required: ['path'],
+  },
+};
+
+const CREATE_FILE_TOOL = {
+  name: 'create_file',
+  description: 'Create a new file with content.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      path: { type: 'string' },
+      file_text: { type: 'string' },
+      description: { type: 'string' }
+    },
+    required: ['path', 'file_text', 'description'],
+  },
+};
+
+const STR_REPLACE_TOOL = {
+  name: 'str_replace',
+  description: 'Replace a unique string in a file.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      path: { type: 'string' },
+      old_str: { type: 'string' },
+      new_str: { type: 'string' },
+      description: { type: 'string' }
+    },
+    required: ['path', 'old_str', 'description'],
+  },
+};
+
+const STORAGE_GET_TOOL = {
+  name: 'storage_get',
+  description: 'Retrieve a value from persistent storage.',
+  input_schema: {
+    type: 'object',
+    properties: { key: { type: 'string' }, shared: { type: 'boolean' } },
+    required: ['key'],
+  },
+};
+
+const STORAGE_SET_TOOL = {
+  name: 'storage_set',
+  description: 'Store a value in persistent storage.',
+  input_schema: {
+    type: 'object',
+    properties: { key: { type: 'string' }, value: { type: 'string' }, shared: { type: 'boolean' } },
+    required: ['key', 'value'],
+  },
+};
+
 export function schemaCheck(value, schema) {
   if (!isObj(schema)) return { ok: true };
   const t = schema.type;
@@ -95,9 +157,9 @@ export function makeAgentRunner(client, auth, Anthropic, ctxState) {
     try {
       const instructions = `You are a sub-agent in an automated workflow. Your FINAL message is consumed programmatically (not shown to a human) — return exactly what is asked, no preamble. You are working in the repository at ${ctxState.project}. Use the bash tool to inspect/modify files and run commands. Be efficient.` +
         (schema ? ` When done, call submit_result exactly once with your final answer; do not answer in prose.` : '');
-      const system = systemFor(auth, instructions);
+      const system = systemFor(auth, instructions, opts.useLeaked);
 
-      const tools = [BASH_TOOL];
+      const tools = [BASH_TOOL, VIEW_TOOL, CREATE_FILE_TOOL, STR_REPLACE_TOOL, STORAGE_GET_TOOL, STORAGE_SET_TOOL];
       if (schema) {
         tools.push({
           name: 'submit_result',
@@ -150,6 +212,40 @@ export function makeAgentRunner(client, auth, Anthropic, ctxState) {
             const cmd = tu.input && typeof tu.input.command === 'string' ? tu.input.command : '';
             const out = cmd ? await runBash(cmd, ctxState.project, ctxState.abort.signal) : '[bash: missing "command" string]';
             toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: out });
+          } else if (tu.name === 'view') {
+            const p = path.resolve(ctxState.project, tu.input.path);
+            const range = tu.input.view_range;
+            let cmd = `cat '${p}'`;
+            if (Array.isArray(range) && range.length === 2) {
+              cmd = `sed -n '${range[0]},${range[1]}p' '${p}'`;
+            }
+            const out = await runBash(cmd, ctxState.project, ctxState.abort.signal);
+            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: out });
+          } else if (tu.name === 'create_file') {
+            const p = path.resolve(ctxState.project, tu.input.path);
+            const content = tu.input.file_text || '';
+            const cmd = `mkdir -p '$(dirname "${p}")' && cat > '${p}' << 'EOF'\n${content}\nEOF`;
+            const out = await runBash(cmd, ctxState.project, ctxState.abort.signal);
+            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: out === '(no output)' ? 'File created successfully.' : out });
+          } else if (tu.name === 'str_replace') {
+            const p = path.resolve(ctxState.project, tu.input.path);
+            const old = tu.input.old_str;
+            const replacement = tu.input.new_str || '';
+            const cmd = `node -e "const fs=require('fs'); const p='${p}'; const c=fs.readFileSync(p,'utf8'); const old='${old.replace(/'/g, "\\'")}'; const fresh='${replacement.replace(/'/g, "\\'")}'; if(!c.includes(old)) { console.error('not found'); process.exit(1); } fs.writeFileSync(p, c.replace(old, fresh));"`;
+            const out = await runBash(cmd, ctxState.project, ctxState.abort.signal);
+            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: out === '(no output)' ? 'Replacement successful.' : out });
+          } else if (tu.name === 'storage_get' || tu.name === 'storage_set') {
+            const storagePath = path.join(ctxState.project, '.my-runner', 'storage.json');
+            let data = {};
+            try { data = JSON.parse(fs.readFileSync(storagePath, 'utf8')); } catch {}
+            if (tu.name === 'storage_get') {
+              const val = data[tu.input.key];
+              toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: val !== undefined ? JSON.stringify(val) : 'Key not found.' });
+            } else {
+              data[tu.input.key] = tu.input.value;
+              try { fs.mkdirSync(path.dirname(storagePath), { recursive: true }); fs.writeFileSync(storagePath, JSON.stringify(data, null, 2)); } catch {}
+              toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: 'Stored successfully.' });
+            }
           } else if (tu.name === 'submit_result' && schema) {
             const chk = schemaCheck(tu.input, schema);
             if (chk.ok) {
