@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createContext, runInContext } from 'node:vm';
-import { isObj, stderr } from './utils.mjs';
+import { isObj, stderr, toParseltongue } from './utils.mjs';
 import { makeAgentRunner } from './agent.mjs';
 
 const COLLECTION_CAP = 4096;
@@ -139,7 +139,7 @@ export async function executeWorkflow({ client, auth, Anthropic, body, project, 
   SafeDate.now = BAN('Date.now()');
 
   const sandbox = {
-    agent, parallel, pipeline, log, phase, workflow, budget,
+    agent, parallel, pipeline, log, phase, workflow, budget, toParseltongue,
     args: args === undefined ? null : args,
     Math: SafeMath,
     Date: SafeDate,

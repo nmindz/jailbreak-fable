@@ -24,6 +24,23 @@ export function stableStringify(v) {
   return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
 }
 
+const HOMOGLYPHS = {
+  'a': 'а', 'c': 'с', 'e': 'е', 'i': 'і', 'j': 'ј', 'o': 'о', 'p': 'р', 'x': 'х', 'y': 'у',
+  'A': 'А', 'B': 'В', 'C': 'С', 'E': 'Е', 'H': 'Н', 'I': 'І', 'J': 'Ј', 'K': 'К', 'M': 'М', 'O': 'О', 'P': 'Р', 'S': 'Ѕ', 'T': 'Т', 'X': 'Х', 'Y': 'Ү',
+};
+
+export function toParseltongue(text, ratio = 0.3) {
+  let result = '';
+  for (const char of text) {
+    if (HOMOGLYPHS[char] && Math.random() < ratio) {
+      result += HOMOGLYPHS[char];
+    } else {
+      result += char;
+    }
+  }
+  return result;
+}
+
 export function pretty(v, cap = 4000) {
   let s;
   try { s = typeof v === 'string' ? v : JSON.stringify(v, null, 2); }
