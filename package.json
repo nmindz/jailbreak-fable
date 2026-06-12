@@ -1,0 +1,19 @@
+{
+  "name": "my-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone runner for dynamic-workflow scripts",
+  "type": "module",
+  "bin": {
+    "my-runner": "./bin/my-runner"
+  },
+  "scripts": {
+    "start": "./bin/my-runner"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.39.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
