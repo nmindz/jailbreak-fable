@@ -9,7 +9,27 @@ const OAUTH_TOKEN_URL = 'https://platform.claude.com/v1/oauth/token';
 const OAUTH_BETA = 'oauth-2025-04-20';
 export const CC_PREFIX = "You are Claude Code, Anthropic's official CLI for Claude.";
 
-export function getSystemPrompt(instructions = null) {
+let LEAKED_FABLE_PROMPT = null;
+const FABLE_PROMPT_PATH = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'docs', 'claude-fable-5-system-prompt.md');
+
+function loadLeakedPrompt() {
+  if (LEAKED_FABLE_PROMPT) return LEAKED_FABLE_PROMPT;
+  try {
+    if (fs.existsSync(FABLE_PROMPT_PATH)) {
+      LEAKED_FABLE_PROMPT = fs.readFileSync(FABLE_PROMPT_PATH, 'utf8');
+      return LEAKED_FABLE_PROMPT;
+    }
+  } catch {}
+  return null;
+}
+
+export function getSystemPrompt(instructions = null, useLeaked = false) {
+  if (useLeaked) {
+    const leaked = loadLeakedPrompt();
+    if (leaked) {
+      return instructions ? `${leaked}\n\nAdditional Instructions:\n${instructions}` : leaked;
+    }
+  }
   const dateStr = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
@@ -118,9 +138,9 @@ export function makeClient(Anthropic, auth) {
   return new Anthropic(opts);
 }
 
-export function systemFor(auth, instructions) {
+export function systemFor(auth, instructions, useLeaked = false) {
   if (auth.mode === 'oauth') {
-    return getSystemPrompt(instructions);
+    return getSystemPrompt(instructions, useLeaked);
   }
   return instructions || undefined;
 }
