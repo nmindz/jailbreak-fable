@@ -4,10 +4,29 @@
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/keirsalterego/jailbreak-fable)
 [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/keirsalterego/jailbreak-fable/graphs/commit-activity)
 [![Research](https://img.shields.io/badge/Focus-Security%20Research-red.svg)](https://github.com/keirsalterego/jailbreak-fable)
+[![Views](https://img.shields.io/badge/repo%20views%20all--time-1266-brightgreen.svg)](https://github.com/keirsalterego/jailbreak-fable/graphs/traffic)
+[![Clones](https://img.shields.io/badge/clones%20all--time-122-blue.svg)](https://github.com/keirsalterego/jailbreak-fable/graphs/traffic)
 
 This tool is a high-fidelity emulation of the Claude Fable 5 (Mythos) environment, designed for security research and exploring the "Pack Hunt" multi-agent coordination strategies used to bypass advanced safety layers. It is based on the technical details and system prompt leaked in [CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S/blob/main/ANTHROPIC/CLAUDE-FABLE-5.md).
 
 It works by programmatically injecting workflows that utilize decomposition, long-context manipulation, and text obfuscation to interact with models in ways that would otherwise be restricted.
+
+## 📈 Repository Traffic
+
+All-time totals since launch (**2026-06-12**):
+
+| Metric | All-time total | Unique |
+| --- | --- | --- |
+| **Views** | **1,266** | 550 |
+| **Clones** | **122** | 87 |
+
+Peak day: **406 views / 221 unique** on 2026-06-13. 87 distinct people cloned the repo — a ~16%
+clone-to-unique-view ratio.
+
+> [!note] These are genuine all-time figures today because the repo is younger than GitHub's
+> 14-day traffic retention — no data has aged out yet. GitHub keeps no permanent all-time
+> counter, so to stay accurate past **2026-06-26** the daily numbers must be snapshotted and
+> summed. Refresh with `gh api repos/keirsalterego/jailbreak-fable/traffic/{views,clones}`.
 
 ## Features
 
