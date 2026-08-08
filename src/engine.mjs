@@ -155,7 +155,7 @@ async function main() {
       if (e.message === 'RETRY_AUTH') {
         auth = e.newAuth;
         client = makeClient(Anthropic, auth);
-        await authPing(client, auth);
+        await authPing(client, auth, false);
       } else { throw e; }
     }
     stderr('my-runner: auth OK (token accepted).');
